@@ -248,4 +248,30 @@ FastQC generates two output files for each FASTQ input:
 - A ZIP archive containing detailed quality metrics.
 
 
+### Creating a Conda Environment
+
+A dedicated Conda environment named `rnaseq` was created.
+
+```bash
+conda create -n rnaseq -c conda-forge -c bioconda multiqc fastqc samtools subread -y
+```
+
+### Activating the Environment
+
+```bash
+conda activate rnaseq
+```
+
+### Software Installed
+
+| Software | Purpose |
+|---|---|
+| FastQC | Assess raw and trimmed sequencing read quality |
+| MultiQC | Aggregate quality-control reports across samples |
+| Samtools | Evaluate read alignment statistics |
+| Subread (featureCounts) | Quantify reads assigned to annotated genes |
+
+
+
+
 
