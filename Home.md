@@ -427,7 +427,7 @@ do
         --json "$OUT/fastp_reports/${SAMPLE}_fastp.json"
 done
 ```
-###Submit the job 
+### Submit the job 
 ```
 sbatch ../03_trimming/run_fastp.slurm
 ```
