@@ -298,4 +298,137 @@ The combined MultiQC HTML report:
 /lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/02_fastqc/raw_fastqc_results/raw_multiqc_report.html
 ```
 
+### Raw Sequencing Quality Assessment: Results and Interpretation
+
+The FastQC results from all 12 raw paired-end sequencing files were summarized using MultiQC.
+
+**Key observations:**
+
+- All 12 sequencing files passed the basic statistics, per-base sequence quality, and per-sequence quality score assessments.
+- GC content and per-base N content assessments passed across all sequencing files.
+- Per-base sequence content showed deviations from the expected nucleotide distribution.
+- Sequence length distribution showed warnings across the sequencing files.
+- Sequence duplication levels showed non-passing quality-control results.
+- Adapter content assessments passed across all 12 sequencing files.
+
+**Interpretation:**
+
+Overall, the raw sequencing data exhibited favorable base-quality profiles, suggesting that the reads are suitable for downstream processing.
+
+The deviations observed in sequence composition, duplication levels, and sequence length distribution may reflect technical characteristics of RNA-Seq library preparation and biological variation in transcript abundance.
+
+Importantly, sequence duplication in RNA-Seq datasets does not necessarily indicate poor sequencing quality, as highly expressed transcripts can contribute to elevated duplication levels.
+
+Although adapter content passed the FastQC assessment, read trimming will be performed as part of the standardized analysis workflow to remove low-quality bases and potential adapter sequences.
+
+Following trimming, FastQC and MultiQC will be repeated to assess changes in sequencing quality.
+
+
+## Read Trimming and Filtering
+
+### Objective
+
+To preprocess the raw paired-end RNA-Seq reads before reference genome alignment by removing adapter sequences and filtering low-quality bases.
+
+### Working Directory
+
+```bash
+mkdir -p /lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/03_trimming
+```
+
+### Input Data
+
+Raw paired-end FASTQ files from six Arabidopsis thaliana samples.
+
+Input directory:
+
+`/lustre/isaac24/proj/UTK0505/module4_rnaseq_data/data/raw/`
+
+The trimming procedure will preserve the pairing of forward and reverse reads.
+
+
+
+## Read Trimming and Filtering Using fastp
+
+### Objective
+To remove sequencing adapters and low-quality bases from the raw paired-end RNA-Seq reads before alignment.
+
+### Software
+fastp (Bioconda)
+
+### Installation
+```bash
+conda activate rnaseq
+conda install -c conda-forge -c bioconda fastp -y
+```
+
+### Input
+Six paired-end Arabidopsis thaliana RNA-Seq samples (12 FASTQ files).
+
+### Output Directory
+`/lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/03_trimming/`
+
+Following trimming, FastQC and MultiQC will be repeated to assess the quality of the processed reads.
+
+### Trimming Paired-End RNA-Seq Reads
+
+Raw sequencing reads were processed using fastp v1.4.0.
+
+The trimming parameters included:
+
+- Automatic paired-end adapter detection (`--detect_adapter_for_pe`)
+- Phred quality threshold of 20 (`--qualified_quality_phred 20`)
+- Minimum retained read length of 30 bp (`--length_required 30`)
+- Four processing threads (`--thread 4`)
+
+Each of the six samples was processed separately, preserving paired-end read relationships.
+
+The analysis was configured to produce trimmed FASTQ files and individual HTML and JSON quality-control reports.
+
+### SLURM Script
+
+```bash id="t7p1am"
+#!/bin/bash
+#SBATCH --job-name=rnaseq_fastp
+#SBATCH --account=isaac-utk0505
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=16G
+#SBATCH --time=04:00:00
+#SBATCH --output=fastp_%j.out
+#SBATCH --error=fastp_%j.err
+
+source /lustre/isaac24/scratch/jsomani/miniconda3/etc/profile.d/conda.sh
+conda activate rnaseq
+
+export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK}
+
+RAW=/lustre/isaac24/proj/UTK0505/module4_rnaseq_data/data/raw
+OUT=/lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/03_trimming
+
+mkdir -p "$OUT/trimmed_reads" "$OUT/fastp_reports"
+cd "$OUT"
+
+for SAMPLE in Col_0h_rep1 Col_0h_rep2 Col_0h_rep3 Col_3h_rep1 Col_3h_rep2 Col_3h_rep3
+do
+    fastp \
+        -i "$RAW/${SAMPLE}_1.fastq.gz" \
+        -I "$RAW/${SAMPLE}_2.fastq.gz" \
+        -o "$OUT/trimmed_reads/${SAMPLE}_1.trimmed.fastq.gz" \
+        -O "$OUT/trimmed_reads/${SAMPLE}_2.trimmed.fastq.gz" \
+        --detect_adapter_for_pe \
+        --qualified_quality_phred 20 \
+        --length_required 30 \
+        --thread 4 \
+        --html "$OUT/fastp_reports/${SAMPLE}_fastp.html" \
+        --json "$OUT/fastp_reports/${SAMPLE}_fastp.json"
+done
+```
+###Submit the job 
+```
+sbatch ../03_trimming/run_fastp.slurm
+```
 
