@@ -233,3 +233,19 @@ fastqc -t 4 -o raw_fastqc_results *.fastq.gz
 sbatch run_fastqc.slurm
 ```
 
+## Step 21: Verifying Raw FastQC Output Files
+
+
+### Command
+```bash
+ls -lh /lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/02_fastqc/raw_fastqc_results/
+```
+
+### Explanation
+FastQC generates two output files for each FASTQ input:
+
+- An HTML report containing graphical quality-control summaries.
+- A ZIP archive containing detailed quality metrics.
+
+
+
