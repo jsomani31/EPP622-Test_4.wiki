@@ -432,3 +432,78 @@ done
 sbatch ../03_trimming/run_fastp.slurm
 ```
 
+## Post-Trimming Quality Assessment
+
+### Objective
+
+To reassess the sequencing quality of the trimmed paired-end RNA-Seq reads using FastQC and MultiQC.
+
+### Input Data
+
+Twelve trimmed FASTQ files representing six Arabidopsis thaliana samples.
+
+**Input directory:**
+
+`/lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/03_trimming/trimmed_reads/`
+
+### Output Directory
+
+```bash
+mkdir -p /lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/04_trimmed_fastqc/fastqc_results
+```
+
+### Analysis Plan
+
+FastQC will be performed on all 12 trimmed FASTQ files. The individual reports will subsequently be combined using MultiQC.
+
+The post-trimming results will be compared with the raw-read quality assessment to evaluate the effects of adapter removal and quality filtering.
+
+
+### FastQC Analysis of Trimmed Reads
+
+Following preprocessing with fastp v1.4.0, all 12 trimmed paired-end FASTQ files were selected for a second quality-control assessment using FastQC v0.11.9.
+
+The analysis was configured to run on the ISAAC computing cluster using four CPU threads.
+
+**SLURM script:**
+
+```bash
+#!/bin/bash
+#SBATCH --job-name=trimmed_fastqc
+#SBATCH --account=isaac-utk0505
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=16G
+#SBATCH --time=04:00:00
+#SBATCH --output=trimmed_fastqc_%j.out
+#SBATCH --error=trimmed_fastqc_%j.err
+
+set -euo pipefail
+
+module load fastqc/0.11.9
+
+export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK}
+
+BASE=/lustre/isaac24/proj/UTK0505/jsomani/rna_analysis
+INPUT="$BASE/03_trimming/trimmed_reads"
+OUTPUT="$BASE/04_trimmed_fastqc/fastqc_results"
+
+mkdir -p "$OUTPUT"
+
+fastqc \
+    --threads 4 \
+    --outdir "$OUTPUT" \
+    "$INPUT"/*.fastq.gz
+```
+
+**Expected output:** Twelve FastQC HTML reports and twelve ZIP archives, one pair for each trimmed FASTQ file.
+
+These reports will subsequently be summarized using MultiQC to assess the effects of read trimming.
+
+### Submit the job 
+```
+sbatch /lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/04_trimmed_fastqc/run_trimmed_fastqc.slurm
+```
