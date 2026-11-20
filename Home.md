@@ -203,7 +203,7 @@ To prepare a SLURM batch script for running FastQC on all 12 raw RNA-Seq FASTQ f
 nano run_fastqc.slurm
 ```
 
-Script content:
+### Script content:
 ```
 #!/bin/bash
 #SBATCH --job-name=raw_fastqc
@@ -228,7 +228,7 @@ mkdir -p raw_fastqc_results
 
 fastqc -t 4 -o raw_fastqc_results *.fastq.gz
 ```
-#Run the script
+### Run the script
 ```
 sbatch run_fastqc.slurm
 ```
