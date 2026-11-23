@@ -683,3 +683,17 @@ The index will subsequently be used for splice-aware alignment of the six paired
 
 
 
+### 5.8 STAR Genome Indexing Results
+
+STAR genome indexing was completed successfully using the *Arabidopsis thaliana* TAIR10.1 reference genome and the course-provided `genomic_modified.gff` annotation.
+
+| Parameter | Result |
+|---|---|
+| STAR version | 2.7.6a |
+| SLURM job ID | 6649082 |
+| Job status | COMPLETED |
+| Exit code | 0:0 |
+| Runtime | 00:05:17 |
+
+The generated genome index will be used for splice-aware alignment of the six paired-end RNA-Seq samples.
+
