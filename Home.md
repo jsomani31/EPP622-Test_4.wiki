@@ -697,3 +697,28 @@ STAR genome indexing was completed successfully using the *Arabidopsis thaliana*
 
 The generated genome index will be used for splice-aware alignment of the six paired-end RNA-Seq samples.
 
+
+### 5.10 STAR Alignment Results
+
+STAR v2.7.6a was used to align six paired-end RNA-Seq libraries against the *Arabidopsis thaliana* TAIR10.1 reference genome using the previously generated STAR index.
+
+The alignment was performed using the trimmed FASTQ files, with coordinate-sorted BAM output and gene-level quantification enabled.
+
+The SLURM alignment job (6650885) completed successfully with exit code `0:0` and a runtime of 50 minutes and 26 seconds.
+
+#### STAR Alignment Statistics
+
+| Sample | Input Reads | Uniquely Mapped (%) | Multiple Loci (%) | Unmapped: Too Short (%) |
+|---|---:|---:|---:|---:|
+| Col_0h_rep1 | 25,959,929 | 98.45 | 1.10 | 0.45 |
+| Col_0h_rep2 | 26,382,890 | 98.44 | 1.08 | 0.48 |
+| Col_0h_rep3 | 24,856,848 | 98.42 | 1.10 | 0.47 |
+| Col_3h_rep1 | 26,884,986 | 98.48 | 1.08 | 0.44 |
+| Col_3h_rep2 | 28,467,290 | 98.55 | 1.01 | 0.43 |
+| Col_3h_rep3 | 25,050,041 | 98.36 | 1.16 | 0.48 |
+
+#### Interpretation
+
+All six RNA-Seq libraries demonstrated high alignment efficiency, with uniquely mapped reads ranging from 98.36% to 98.55%. Reads mapping to multiple genomic loci represented approximately 1.01–1.16% of the input, while only 0.43–0.48% were reported as unmapped due to insufficient length.
+
+The consistently high uniquely mapped percentages across the 0-hour and 3-hour groups suggest good overall alignment quality and no obvious sample-specific mapping issues. These results support proceeding to read-count quantification and differential gene expression analysis.
