@@ -579,47 +579,47 @@ Further evaluation of the fastp summary statistics would help quantify the effec
 Overall, the trimmed reads retained favorable sequencing-quality classifications and were selected for downstream reference genome alignment.
 
 
-## Reference Genome Preparation and STAR Alignment
 
-### Objective
+## 5. Reference Genome Preparation and STAR Alignment
 
-To align quality-filtered paired-end RNA-Seq reads against the Arabidopsis thaliana reference genome using STAR.
+### 5.1 Objective
 
-### Reference Genome and Annotation
+To generate a STAR genome index for the *Arabidopsis thaliana* TAIR10.1 reference genome and subsequently align the paired-end RNA-Seq reads from the 0-hour and 3-hour treatment groups.
 
-The reference files were provided as part of the EPP 622 RNA-Seq course dataset.
+### 5.2 Reference Genome and Annotation
 
-| Reference File | Description |
+The reference genome and annotation files were provided through the EPP622 course dataset.
+
+| File | Description |
 |---|---|
 | `GCA_000001735.2_TAIR10.1_genomic.fna` | Arabidopsis thaliana TAIR10.1 reference genome |
-| `genomic.gtf` | Gene annotation in GTF format |
-| `genomic_modified.gff` | Modified GFF annotation for compatibility with featureCounts and HTSeq |
+| `genomic_modified.gff` | Modified genome annotation in GFF format |
 
-The modified GFF file contains adjustments to unspecified strand fields (`?` replaced with `.`), as described in the course-provided README.
+According to the reference directory README, the modified GFF file replaces unspecified strand characters (`?`) with (`.`) to ensure compatibility with downstream read-counting software.
 
-### Working Directory
+### 5.3 STAR Software
 
+STAR version 2.7.6a was available through the ISAAC module system.
+
+```bash
+module load star/2.7.6a
 ```
+
+### 5.4 Create Alignment Directories
+
+The following command was used to create separate directories for the STAR genome index and alignment outputs.
+
+```bash
 mkdir -p /lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/05_alignment/{star_index,star_results}
 ```
 
-The `star_index` directory will store the generated STAR genome index, while `star_results` will contain the alignment outputs for each RNA-Seq sample.
+### 5.5 STAR Genome Index Generation
 
+A SLURM script named `run_star_index.slurm` was prepared to generate the STAR genome index using the reference genome and modified GFF annotation.
 
-### STAR Genome Index Generation
+**SLURM script:**
 
-#### Objective
-
-To generate a splice-aware genome index for alignment of paired-end RNA-Seq reads against the *Arabidopsis thaliana* TAIR10.1 reference genome.
-
-#### Reference Files
-
-- Reference genome: `GCA_000001735.2_TAIR10.1_genomic.fna`
-- Gene annotation: `genomic.gtf`
-
-#### STAR Indexing Script
-
-```bash id="5p1j9z"
+```bash
 #!/bin/bash
 #SBATCH --job-name=star_index
 #SBATCH --account=isaac-utk0505
@@ -644,30 +644,42 @@ OUT=/lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/05_alignment/star_index
 mkdir -p "$OUT"
 
 STAR \
-    --runThreadN 8 \
     --runMode genomeGenerate \
     --genomeDir "$OUT" \
     --genomeFastaFiles "$REF/GCA_000001735.2_TAIR10.1_genomic.fna" \
-    --sjdbGTFfile "$REF/genomic.gtf" \
+    --runThreadN 8 \
+    --genomeSAindexNbases 12 \
+    --sjdbGTFfile "$REF/genomic_modified.gff" \
+    --sjdbGTFtagExonParentTranscript Parent \
+    --sjdbGTFtagExonParentGene gene \
+    --sjdbGTFtagExonParentGeneName locus_tag \
     --sjdbOverhang 149
 ```
 
-#### Parameter Explanation
+### 5.6 Explanation of STAR Parameters
 
-| Parameter | Description |
+| Parameter | Purpose |
 |---|---|
-| `--runMode genomeGenerate` | Generates the STAR reference genome index |
+| `--runMode genomeGenerate` | Generates the reference genome index |
+| `--genomeDir` | Specifies the index output directory |
 | `--genomeFastaFiles` | Specifies the TAIR10.1 reference genome |
-| `--sjdbGTFfile` | Incorporates annotated splice junctions |
-| `--sjdbOverhang 149` | Splice-junction overhang for assumed 150-bp reads |
 | `--runThreadN 8` | Uses eight CPU threads |
+| `--genomeSAindexNbases 12` | Configures suffix-array indexing for the reference genome |
+| `--sjdbGTFfile` | Provides the modified GFF annotation |
+| `--sjdbGTFtagExonParentTranscript Parent` | Identifies parent transcripts for GFF exon features |
+| `--sjdbGTFtagExonParentGene gene` | Specifies the gene identifier attribute |
+| `--sjdbGTFtagExonParentGeneName locus_tag` | Specifies the gene-name attribute |
+| `--sjdbOverhang 149` | Uses the maximum observed read length (150 bp) minus one |
 
-#### Expected Output
+### 5.7 Genome Index Output
 
-The STAR genome index will be generated in:
+The generated STAR index will be stored in:
 
-`05_alignment/star_index/`
+```text
+/lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/05_alignment/star_index/
+```
 
-This index will be used to align all six paired-end RNA-Seq samples.
+The index will subsequently be used for splice-aware alignment of the six paired-end RNA-Seq samples.
+
 
 
