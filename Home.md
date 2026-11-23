@@ -507,3 +507,167 @@ These reports will subsequently be summarized using MultiQC to assess the effect
 ```
 sbatch /lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/04_trimmed_fastqc/run_trimmed_fastqc.slurm
 ```
+
+
+### MultiQC Analysis of Trimmed Reads
+
+Following quality filtering and adapter trimming using fastp v1.4.0, FastQC v0.11.9 was performed on all 12 trimmed paired-end FASTQ files.
+
+The FastQC analysis completed successfully, generating 12 HTML reports and 12 ZIP archives.
+
+#### Objective
+
+To aggregate the FastQC results from the trimmed reads and evaluate sequencing quality after preprocessing.
+
+#### Command
+
+```bash
+multiqc /lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/04_trimmed_fastqc/fastqc_results/ \
+    -o /lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/04_trimmed_fastqc/ \
+    -n trimmed_multiqc_report.html
+```
+
+#### Output
+
+The MultiQC report will be saved as:
+
+`04_trimmed_fastqc/trimmed_multiqc_report.html`
+
+
+#### Results
+
+MultiQC v1.35 successfully processed all 12 FastQC reports generated from the trimmed paired-end RNA-Seq reads.
+
+The following output files were generated:
+
+| Output | Description |
+|---|---|
+| `04_trimmed_fastqc/trimmed_multiqc_report.html` | Interactive quality-control summary |
+| `04_trimmed_fastqc/trimmed_multiqc_report_data/` | Supporting quality-control data |
+
+The report will be examined to compare sequencing-quality metrics before and after fastp trimming.
+
+
+#### Results and Interpretation
+
+MultiQC v1.35 successfully summarized the FastQC results from all 12 trimmed paired-end RNA-Seq files.
+
+The quality-control status patterns were consistent across the six biological samples and their paired-end reads.
+
+| Quality Metric | Raw Reads | Trimmed Reads |
+|---|---|---|
+| Basic statistics | Pass | Pass |
+| Per-base sequence quality | Pass | Pass |
+| Per-sequence quality scores | Pass | Pass |
+| Per-base sequence content | Non-passing | Non-passing |
+| Per-sequence GC content | Pass | Pass |
+| Per-base N content | Pass | Pass |
+| Sequence length distribution | Warning | Warning |
+| Sequence duplication levels | Non-passing | Non-passing |
+| Adapter content | Pass | Pass |
+
+**Interpretation:**
+
+The raw and trimmed datasets exhibited identical overall FastQC status patterns. All sequencing files passed the per-base quality, per-sequence quality, GC content, and adapter content assessments.
+
+Some warnings or failures remained in sequence composition and duplication metrics. These patterns can arise from RNA-Seq library preparation and differences in transcript abundance.
+
+Although the categorical FastQC results remained unchanged, this comparison alone cannot determine whether trimming improved individual quality scores or removed low-quality bases.
+
+Further evaluation of the fastp summary statistics would help quantify the effects of trimming.
+
+Overall, the trimmed reads retained favorable sequencing-quality classifications and were selected for downstream reference genome alignment.
+
+
+## Reference Genome Preparation and STAR Alignment
+
+### Objective
+
+To align quality-filtered paired-end RNA-Seq reads against the Arabidopsis thaliana reference genome using STAR.
+
+### Reference Genome and Annotation
+
+The reference files were provided as part of the EPP 622 RNA-Seq course dataset.
+
+| Reference File | Description |
+|---|---|
+| `GCA_000001735.2_TAIR10.1_genomic.fna` | Arabidopsis thaliana TAIR10.1 reference genome |
+| `genomic.gtf` | Gene annotation in GTF format |
+| `genomic_modified.gff` | Modified GFF annotation for compatibility with featureCounts and HTSeq |
+
+The modified GFF file contains adjustments to unspecified strand fields (`?` replaced with `.`), as described in the course-provided README.
+
+### Working Directory
+
+```
+mkdir -p /lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/05_alignment/{star_index,star_results}
+```
+
+The `star_index` directory will store the generated STAR genome index, while `star_results` will contain the alignment outputs for each RNA-Seq sample.
+
+
+### STAR Genome Index Generation
+
+#### Objective
+
+To generate a splice-aware genome index for alignment of paired-end RNA-Seq reads against the *Arabidopsis thaliana* TAIR10.1 reference genome.
+
+#### Reference Files
+
+- Reference genome: `GCA_000001735.2_TAIR10.1_genomic.fna`
+- Gene annotation: `genomic.gtf`
+
+#### STAR Indexing Script
+
+```bash id="5p1j9z"
+#!/bin/bash
+#SBATCH --job-name=star_index
+#SBATCH --account=isaac-utk0505
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=02:00:00
+#SBATCH --output=star_index_%j.out
+#SBATCH --error=star_index_%j.err
+
+set -euo pipefail
+
+module load star/2.7.6a
+export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK}
+
+REF=/lustre/isaac24/proj/UTK0505/module4_rnaseq_data/data/reference
+OUT=/lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/05_alignment/star_index
+
+mkdir -p "$OUT"
+
+STAR \
+    --runThreadN 8 \
+    --runMode genomeGenerate \
+    --genomeDir "$OUT" \
+    --genomeFastaFiles "$REF/GCA_000001735.2_TAIR10.1_genomic.fna" \
+    --sjdbGTFfile "$REF/genomic.gtf" \
+    --sjdbOverhang 149
+```
+
+#### Parameter Explanation
+
+| Parameter | Description |
+|---|---|
+| `--runMode genomeGenerate` | Generates the STAR reference genome index |
+| `--genomeFastaFiles` | Specifies the TAIR10.1 reference genome |
+| `--sjdbGTFfile` | Incorporates annotated splice junctions |
+| `--sjdbOverhang 149` | Splice-junction overhang for assumed 150-bp reads |
+| `--runThreadN 8` | Uses eight CPU threads |
+
+#### Expected Output
+
+The STAR genome index will be generated in:
+
+`05_alignment/star_index/`
+
+This index will be used to align all six paired-end RNA-Seq samples.
+
+
