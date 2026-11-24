@@ -1944,3 +1944,82 @@ Through DESeq2, I developed a better understanding of normalization, dispersion 
 Another important observation was that a large fold change does not necessarily indicate statistically significant differential expression, particularly for genes with low expression or high statistical uncertainty.
 
 This exercise strengthened my understanding of reproducible bioinformatics workflows, computational resource management, and the importance of documenting analysis decisions. These skills are particularly relevant to my PhD research, where transcriptomic approaches can be used to investigate molecular mechanisms associated with insect resistance to Bt toxins.
+
+## 9. Additional Analysis: A Heatmap of the Top 50 DE Genes with Sample Clustering, Interpreted Against the Experimental Design
+
+### 9.1 Objective
+
+To extend the RNA-Seq analysis beyond the course materials, a hierarchical clustering heatmap of the top 50 differentially expressed genes (DEGs) was generated to investigate gene expression patterns, biological replicate consistency, and sample clustering in relation to the experimental design.
+
+### 9.2 Selection of the Top 50 Differentially Expressed Genes
+
+The top 50 DEGs were selected from the significant genes (adjusted p-value < 0.05), ranked by adjusted p-value, with absolute log2 fold change used to resolve ties.
+
+```r
+top_genes <- rownames(res_sig)[head(order(res_sig$padj, -abs(res_sig$log2FoldChange)), 50)]
+```
+
+### 9.3 Extraction and Mean-Centering of Expression Values
+
+```r
+mat <- assay(vsd)[top_genes, ]
+mat <- mat - rowMeans(mat)
+```
+
+Variance-stabilized expression values were extracted for the selected 50 genes across all six biological samples. Expression values were mean-centered for each gene to visualize relative expression differences between experimental conditions.
+
+### 9.4 Heatmap Generation and Hierarchical Clustering
+
+```r
+pheatmap::pheatmap(mat,
+         cluster_rows = TRUE,
+         cluster_cols = TRUE,
+         show_rownames = TRUE,
+         fontsize_row = 7,
+         main = "Top 50 Differentially Expressed Genes")
+```
+
+Hierarchical clustering was performed on both genes and samples using Euclidean distance and complete linkage, the default methods in the `pheatmap` package.
+
+### 9.5 Saving the Heatmap
+
+```r
+pheatmap::pheatmap(mat,
+         cluster_rows = TRUE,
+         cluster_cols = TRUE,
+         show_rownames = TRUE,
+         fontsize_row = 7,
+         main = "Top 50 Differentially Expressed Genes",
+         filename = "/lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/08_deseq2/Heatmap_top50_DEGs.png",
+         width = 9,
+         height = 12)
+```
+
+#### Figure 8. Hierarchical clustering heatmap of the top 50 differentially expressed genes
+
+<!-- Insert Heatmap_top50_DEGs.png here -->
+
+**Figure caption:** Hierarchical clustering heatmap of the top 50 differentially expressed genes in *Arabidopsis thaliana* under normal (0h) and cold-stress (3h) conditions. Rows represent individual genes, and columns represent biological replicates. Blue indicates expression below the gene-specific mean, whereas orange and red indicate expression above the mean. Dendrograms represent hierarchical clustering relationships among genes and samples.
+
+### 9.6 Results and Interpretation Against the Experimental Design
+
+The hierarchical clustering heatmap revealed two distinct sample clusters corresponding to the experimental conditions. All three control samples (Col_0h_rep1, Col_0h_rep2, and Col_0h_rep3) clustered together, while all three cold-treated samples (Col_3h_rep1, Col_3h_rep2, and Col_3h_rep3) formed a separate cluster. No obvious misclassified biological replicates were observed, indicating consistent expression patterns within each experimental condition for the selected genes.
+
+Among the top 50 DEGs, 49 exhibited higher expression following cold exposure, whereas AT1G04770 exhibited lower expression and formed a distinct gene cluster.
+
+Notably, several cold-responsive genes showed increased expression following cold exposure:
+
+| Gene | Gene ID | Expression under cold stress |
+| --- | --- | --- |
+| CBF1 | AT4G25490 | Upregulated |
+| CBF2 | AT4G25470 | Upregulated |
+| CBF3 | AT4G25480 | Upregulated |
+| COR47 | AT1G20440 | Upregulated |
+
+These expression patterns are consistent with the activation of cold-responsive transcriptional pathways in *Arabidopsis thaliana*.
+
+The observed sample clustering was also consistent with the PCA results, where PC1 explained 98% of the variance and clearly separated the control and cold-treated samples. The agreement between these visualizations supports the treatment-associated expression differences and biological replicate consistency.
+
+However, because the heatmap was generated using genes already identified as differentially expressed between the two conditions, the observed separation should not be considered independent validation of the treatment effect. Furthermore, the predominance of upregulated genes among the top 50 DEGs does not necessarily represent the overall transcriptomic response.
+
+Overall, the hierarchical clustering analysis demonstrated that the expression patterns of the top 50 DEGs were consistent with the experimental design and reflected a coordinated transcriptional response to cold stress.
