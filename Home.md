@@ -1206,7 +1206,7 @@ Output file:
 
 #### Figure 1. DESeq2 dispersion estimation plot
 
-<!-- Upload the dispersion_plot.png image here -->
+![Dispersion plot](PASTE_COPIED_ADDRESS_HERE)
 
 Relationship between mean normalized gene counts and dispersion estimates across the Arabidopsis thaliana dataset. Black points represent gene-wise dispersion estimates, the red curve represents the fitted mean–dispersion relationship, and blue points represent final dispersion estimates used for differential expression testing.
 
