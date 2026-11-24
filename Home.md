@@ -1376,7 +1376,7 @@ ggplot2::ggsave(
 
 #### Figure 2. Principal component analysis of RNA-Seq samples
 
-<!-- Upload PCA_plot.png here -->
+![Principal component analysis](https://github.com/jsomani31/EPP622-Test_4/blob/main/PCA_plot.png)
 
 Principal component analysis of variance-stabilized gene expression data from Arabidopsis thaliana at 0h and 3h, with three biological replicates per condition.
 
