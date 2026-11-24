@@ -1820,6 +1820,116 @@ The MA plots and volcano plot demonstrated widespread transcriptional induction 
 Together, these results support substantial time-associated transcriptional changes in Arabidopsis thaliana. Further functional annotation and pathway enrichment analyses would be required to determine the biological processes and regulatory mechanisms underlying these changes.
 
 ---
+## 10. Reflection
+
+### 10.1 Within your list of top DEGs, what is the log2 fold expression between normal and cold stress for COR and CBF? Are COR and CBF upregulated or downregulated in the cold-stressed samples?
+
+The differential expression results were examined to investigate the expression of C-repeat binding factors (CBFs) and cold-responsive (COR) genes in Arabidopsis thaliana following 3 hours of cold stress.
+
+| Gene | Gene ID | Log2 fold change (3h vs. 0h) | Adjusted p-value | Regulation |
+|---|---|---:|---:|---|
+| CBF1 | AT4G25490 | 9.389 | 1.73e-301 | Upregulated |
+| CBF2 | AT4G25470 | 9.510 | 0* | Upregulated |
+| CBF3 | AT4G25480 | 9.648 | 0* | Upregulated |
+| COR15A | AT2G42540 | 1.548 | 1.81e-11 | Upregulated |
+| COR15B | AT2G42530 | 3.941 | 3.52e-50 | Upregulated |
+| COR47 | AT1G20440 | 2.215 | 1.54e-299 | Upregulated |
+| COR78/RD29A | AT5G52310 | 1.851 | 5.13e-108 | Upregulated |
+
+*Adjusted p-values reported as zero reflect numerical precision limitations.*
+
+All three CBF transcription factors were strongly upregulated under cold stress, with log2 fold changes ranging from 9.389 to 9.648. CBF3 exhibited the highest log2 fold change among the examined genes. The selected COR genes were also significantly upregulated, with log2 fold changes ranging from 1.548 to 3.941.
+
+These findings are consistent with the cold-response mechanism proposed in Figure 9 of Ding et al. (2022), in which cold-induced calcium signaling through the CPK28-NLP7 module contributes to transcriptional reprogramming in Arabidopsis.
+
+The strong induction of CBF transcription factors and downstream COR genes is consistent with the activation of cold-responsive pathways involved in cold acclimation and freezing tolerance.
+
+The recovery of these established cold-responsive genes provides biological support for the differential expression results. However, this analysis alone cannot establish direct regulatory interactions between CPK28, NLP7, CBF, and COR genes.
+
+### 10.2 Walk through your mapping QC and featureCounts output. What fraction of reads mapped uniquely? What percentage of reads are unmapped, multimapping, and NoFeatures? What do these categories mean, and are there any red flags?
+
+The STAR alignment results showed consistently high unique mapping percentages across all six biological samples.
+
+| Sample | Uniquely mapped (%) | Multimapping (%) | Unmapped: too short (%) |
+|---|---:|---:|---:|
+| Col_0h_rep1 | 98.45 | 1.10 | 0.45 |
+| Col_0h_rep2 | 98.44 | 1.08 | 0.48 |
+| Col_0h_rep3 | 98.42 | 1.10 | 0.47 |
+| Col_3h_rep1 | 98.48 | 1.08 | 0.44 |
+| Col_3h_rep2 | 98.55 | 1.01 | 0.43 |
+| Col_3h_rep3 | 98.36 | 1.16 | 0.48 |
+
+Approximately 98.36–98.55% of reads mapped uniquely to the reference genome, while 1.01–1.16% mapped to multiple genomic locations. Approximately 0.43–0.48% were classified as unmapped because they were too short.
+
+The featureCounts results showed that approximately 96.2–96.6% of evaluated fragments were successfully assigned to annotated genes.
+
+| featureCounts category | Approximate percentage |
+|---|---:|
+| Assigned | 96.2–96.6% |
+| Unassigned_MultiMapping | 2.5–2.8% |
+| Unassigned_NoFeatures | 0.5–0.7% |
+| Unassigned_Ambiguity | 0.2–0.3% |
+
+The different mapping and assignment categories can be interpreted as follows:
+
+- Uniquely mapped: Reads that align to a single genomic location.
+- Multimapping: Reads that align to multiple genomic locations, potentially due to repetitive sequences, duplicated genes, or highly similar gene families.
+- Unmapped: Reads that cannot be confidently aligned to the reference genome.
+- NoFeatures: Aligned fragments that do not overlap eligible annotated features under the selected counting parameters.
+- Ambiguity: Fragments that overlap multiple eligible genes and cannot be assigned unambiguously.
+- Assigned: Fragments successfully assigned to annotated genes.
+
+I did not identify any obvious red flags in the mapping or gene quantification results. The high unique mapping percentages, high gene assignment rates, and consistency across biological replicates indicate successful alignment and quantification.
+
+In a real RNA-Seq analysis, unusually high unmapped percentages could indicate poor sequencing quality, contamination, or an inappropriate reference genome. High multimapping percentages could indicate repetitive sequences or highly similar genomic regions. High NoFeatures percentages could indicate incomplete genome annotation, incorrect strandedness settings, or incompatibility between the reference genome and annotation.
+
+I would evaluate these metrics by comparing biological replicates, examining FastQC and MultiQC reports, and considering the characteristics of the organism and sequencing library.
+
+It is also important to distinguish STAR mapping statistics from featureCounts assignment statistics because these tools evaluate different aspects of the workflow and use different denominators.
+
+### 10.3 Look at your PCA or sample-distance plot. Do the samples group by treatment? If a replicate misbehaves in an RNA-Seq analysis, what would you do about it in a real project, and what are the consequences of dropping it?
+
+The PCA plot showed clear separation between the normal (0h) and cold-stressed (3h) samples. PC1 explained 98% of the variation, while PC2 explained 1%.
+
+All three biological replicates within each treatment clustered together, suggesting that treatment was associated with the major source of transcriptional variation in the dataset. The 3h samples exhibited relatively tight clustering, whereas the 0h samples showed slightly greater variation along PC2. However, no obvious sample outliers were observed in the first two principal components.
+
+If a biological replicate behaved differently in a real RNA-Seq project, I would not immediately exclude it. Instead, I would investigate potential causes by examining sequencing quality, mapping percentages, library size, RNA integrity, sample identity, experimental records, and possible batch effects.
+
+I would also examine sample-distance plots, gene expression distributions, and other quality-control measurements to determine whether the unusual expression pattern resulted from technical problems or genuine biological variation.
+
+If the variation represented genuine biological differences, I would retain the replicate. However, if there were convincing evidence of contamination, sample misidentification, or technical failure, exclusion could be justified.
+
+Removing a replicate would reduce the sample size and statistical power, potentially affect dispersion estimation, and alter the number and identity of significant differentially expressed genes. In this experiment, removing one replicate would reduce the affected treatment group from three biological replicates to two, making the experimental design unbalanced.
+
+I would therefore compare the differential expression results with and without the problematic replicate and clearly document the justification for any exclusion.
+
+In the present dataset, the consistent clustering of biological replicates provided no obvious reason to exclude any sample.
+
+### 10.4 Counting reads per gene requires an annotation. Name one specific way your annotation choice could change which genes come out significant.
+
+Genome annotation plays an important role in RNA-Seq analysis because it determines which genomic regions are recognized as genes and how aligned fragments are assigned to them.
+
+In this analysis, featureCounts was performed using the gene feature type and ID attribute from the modified GFF annotation file.
+
+One specific example is the difference between counting reads across entire annotated gene regions and counting only reads overlapping annotated exons.
+
+Because this analysis used gene-level features, fragments overlapping intronic regions within annotated gene boundaries could contribute to gene counts. In contrast, an exon-based counting strategy would generally exclude fragments that overlap only intronic regions.
+
+If cold stress altered intron retention or the abundance of incompletely processed transcripts, counting entire gene regions could produce different expression estimates compared with exon-based counting.
+
+This difference could affect normalized gene counts, estimated log2 fold changes, dispersion estimates, and adjusted p-values. Consequently, a gene identified as significantly differentially expressed using one counting strategy might not be significant using another.
+
+Incomplete gene boundaries or missing gene annotations could also result in fragments being classified as NoFeatures, leading to underestimated gene expression.
+
+This exercise demonstrated that genome annotation is not simply a reference file but an important analytical decision that can influence the biological conclusions of an RNA-Seq study.
+
+### Reference
+
+Ding et al. (2022). CPK28-NLP7 module integrates cold-induced Ca2+ signal and transcriptional reprogramming in Arabidopsis. Science Advances, 8, eabn7901.
+
+https://doi.org/10.1126/sciadv.abn7901
+
+NCBI BioProject: PRJNA815365.
 
 ## 10. Reflection
 
