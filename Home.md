@@ -2022,4 +2022,18 @@ The observed sample clustering was also consistent with the PCA results, where P
 
 However, because the heatmap was generated using genes already identified as differentially expressed between the two conditions, the observed separation should not be considered independent validation of the treatment effect. Furthermore, the predominance of upregulated genes among the top 50 DEGs does not necessarily represent the overall transcriptomic response.
 
+### 9.6 Interpretation Against the Experimental Design
+
+The experimental design consisted of two conditions: normal conditions (0h) and cold stress (3h), with three biological replicates per condition. Based on this design, samples exposed to the same treatment were expected to exhibit similar gene expression profiles and cluster together, while samples from different treatments were expected to form distinct clusters.
+
+The hierarchical clustering heatmap was consistent with this expectation. All three 0h control samples clustered together, while all three 3h cold-treated samples formed a separate cluster. The relatively short dendrogram branches within each treatment group compared with the separation between groups indicate greater expression similarity among biological replicates than between experimental conditions.
+
+Among the top 50 DEGs, 49 showed higher expression following cold exposure, whereas AT1G04770 exhibited the opposite expression pattern. The increased expression of CBF1, CBF2, CBF3, and COR47 is biologically consistent with the activation of cold-responsive transcriptional pathways in Arabidopsis thaliana.
+
+The clustering pattern also agreed with the PCA results, where PC1 explained 98% of the variance and separated the two experimental conditions. No obvious outlier or incorrectly clustered biological replicate was observed.
+
+However, since the top 50 genes were selected based on differential expression between the two conditions, the separation is not an independent validation of the treatment effect.
+
+Overall, the observed clustering matched the experimental design, demonstrating consistent expression patterns among biological replicates and a distinct transcriptional response following three hours of cold exposure.
+
 Overall, the hierarchical clustering analysis demonstrated that the expression patterns of the top 50 DEGs were consistent with the experimental design and reflected a coordinated transcriptional response to cold stress.
