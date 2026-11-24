@@ -1,5 +1,46 @@
 Welcome to the EPP622-Test_4 wiki!
 
+## Sample Metadata and Experimental Design
+
+The RNA-Seq dataset was obtained from the publicly available NCBI BioProject PRJNA815365, which investigates transcriptional regulation in *Arabidopsis thaliana*.
+
+- **Organism:** Arabidopsis thaliana
+- **Ecotype:** Columbia (Col)
+- **BioProject:** PRJNA815365
+- **Sequencing strategy:** RNA-Seq
+- **Library layout:** Paired-end
+- **Experimental conditions:** Normal (0h) and cold stress (3h)
+- **Biological replicates:** Three per condition
+- **Total samples analyzed:** Six
+
+### Retrieval of Sample Metadata
+
+The sample metadata was retrieved from the course-provided dataset using the following command:
+
+```bash
+cat /lustre/isaac24/proj/UTK0505/module4_rnaseq_data/data/raw/metadata.txt
+```
+
+### Sample Metadata Table
+
+| Sample ID | Treatment/Condition | Biological Replicate | SRA Run Accession | Raw Read Count (Metadata) |
+| --- | --- | --- | --- | ---: |
+| Col_0h_rep1 | Normal (0h) | 1 | SRR18313928 | 25,963,950 |
+| Col_0h_rep2 | Normal (0h) | 2 | SRR18313927 | 26,387,873 |
+| Col_0h_rep3 | Normal (0h) | 3 | SRR18313918 | 24,861,325 |
+| Col_3h_rep1 | Cold stress (3h) | 1 | SRR18313902 | 26,889,089 |
+| Col_3h_rep2 | Cold stress (3h) | 2 | SRR18313922 | 28,472,222 |
+| Col_3h_rep3 | Cold stress (3h) | 3 | SRR18313921 | 25,054,679 |
+
+### Experimental Design
+
+The experimental design consisted of two conditions, with three biological replicates per condition. The 0h samples served as the baseline control, while the 3h samples represented plants exposed to cold stress for three hours.
+
+Differential expression analysis was performed using the DESeq2 design formula `~ time`, with 0h as the reference condition. Positive log2 fold changes indicate upregulation following cold exposure, whereas negative log2 fold changes indicate downregulation.
+
+### Data Availability
+
+- [NCBI BioProject PRJNA815365](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA815365)
 
 ## Step 1: Creating the RNA-Seq Working Directory
 
