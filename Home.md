@@ -1629,7 +1629,7 @@ dev.off()
 
 #### Figure 6. Normalized expression of gene AT4G25480 across experimental conditions
 
-<!-- Upload Gene_AT4G25480_expression.png here -->
+![Normalized expression of gene AT4G25480 across experimental conditions](https://github.com/jsomani31/EPP622-Test_4/blob/main/Gene_AT4G25480_expression.png)
 
 Normalized expression counts of gene AT4G25480 at 0h and 3h. Each point represents an individual biological replicate. The Y-axis is displayed on a logarithmic scale.
 
