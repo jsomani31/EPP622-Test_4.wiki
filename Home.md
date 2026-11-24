@@ -1588,7 +1588,7 @@ ggplot2::ggsave(
 
 #### Figure 5. Volcano plot of differential gene expression at 3h relative to 0h
 
-<!-- Upload Volcano_plot_3h_vs_0h.png here -->
+![Volcaono plot of differential gene expression at 3h relative to 0h](https://github.com/jsomani31/EPP622-Test_4/blob/main/Volcano_plot_3h_vs_0h.png)
 
 Volcano plot showing log2 fold change on the X-axis and negative log10-transformed adjusted p-values on the Y-axis.
 
