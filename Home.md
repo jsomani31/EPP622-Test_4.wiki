@@ -1242,3 +1242,596 @@ The DESeq2 results object contains the following statistical measurements:
 Positive log2 fold-change values indicate increased expression at 3h, whereas negative values indicate decreased expression relative to 0h.
 
 The extracted results will subsequently be examined to identify statistically significant differentially expressed genes and characterize transcriptional changes between the two experimental conditions.
+### 8.14 Summary of differential expression results
+
+The differential expression results were summarized using the following command:
+
+```r
+summary(res)
+```
+
+The summary reported differential expression at the default DESeq2 adjusted p-value threshold of 0.1.
+
+| Metric | Number of genes |
+|---|---:|
+| Total annotated gene features | 33,245 |
+| Genes with nonzero counts | 25,741 |
+| Genes with zero counts | 7,504 |
+| Significantly upregulated genes | 4,344 |
+| Significantly downregulated genes | 3,993 |
+| Total significantly differentially expressed genes | 8,337 |
+| Outliers | 7 |
+| Genes excluded by independent filtering | 2,949 |
+
+#### Interpretation
+
+At the default adjusted p-value threshold of 0.1, DESeq2 identified 8,337 differentially expressed genes, including 4,344 upregulated and 3,993 downregulated genes at 3h relative to 0h.
+
+Approximately 32.39% of genes with nonzero counts were significantly differentially expressed, indicating substantial transcriptional changes between the two experimental conditions.
+
+Seven genes were flagged as outliers based on Cook's distance, while 2,949 genes were excluded from adjusted p-value calculation through independent filtering due to low mean normalized counts.
+
+These preliminary results provide an overview of the transcriptional response. A more stringent adjusted p-value threshold of 0.05 will subsequently be applied to identify significant differentially expressed genes.
+
+### 8.15 Examination of differential expression results
+
+The first six entries of the DESeq2 results object were examined to inspect gene-level expression changes and associated statistical measurements.
+
+```r
+head(res)
+```
+
+#### Results
+
+| Gene ID | baseMean | log2FoldChange | lfcSE | stat | pvalue | padj |
+|---|---:|---:|---:|---:|---:|---:|
+| gene-AT1G01010 | 310.35 | -0.1449 | 0.1200 | -1.2071 | 0.2274 | 0.4046 |
+| gene-AT1G01020 | 325.07 | -0.0907 | 0.1191 | -0.7613 | 0.4465 | 0.6309 |
+| gene-AT1G03987 | 0.00 | NA | NA | NA | NA | NA |
+| gene-AT1G01030 | 137.28 | 0.4299 | 0.1744 | 2.4654 | 0.0137 | 0.0442 |
+| gene-AT1G01040 | 1076.20 | 0.0675 | 0.0750 | 0.8995 | 0.3684 | 0.5566 |
+| gene-AT1G03993 | 1.14 | 2.4155 | 2.0127 | 1.2002 | 0.2301 | NA |
+
+#### Interpretation
+
+Among the first six genes examined, gene-AT1G01030 exhibited statistically significant upregulation at 3h relative to 0h, with a log2 fold change of 0.4299 and an adjusted p-value of 0.0442.
+
+Gene-AT1G03987 had zero normalized expression across all samples, resulting in unavailable fold-change estimates and statistical measurements.
+
+Gene-AT1G03993 exhibited a relatively large positive log2 fold change of 2.4155. However, its low mean expression, large standard error, and unavailable adjusted p-value prevented it from being classified as significantly differentially expressed.
+
+These observations demonstrate the importance of considering expression abundance, fold-change magnitude, statistical uncertainty, and adjusted p-values together when interpreting differential expression results. A large fold change alone does not necessarily indicate statistically significant differential expression.
+### 8.15 Examination of differential expression results
+
+The first six entries of the DESeq2 results object were examined to inspect gene-level expression changes and associated statistical measurements.
+
+```r
+head(res)
+```
+
+#### Results
+
+| Gene ID | baseMean | log2FoldChange | lfcSE | stat | pvalue | padj |
+|---|---:|---:|---:|---:|---:|---:|
+| gene-AT1G01010 | 310.35 | -0.1449 | 0.1200 | -1.2071 | 0.2274 | 0.4046 |
+| gene-AT1G01020 | 325.07 | -0.0907 | 0.1191 | -0.7613 | 0.4465 | 0.6309 |
+| gene-AT1G03987 | 0.00 | NA | NA | NA | NA | NA |
+| gene-AT1G01030 | 137.28 | 0.4299 | 0.1744 | 2.4654 | 0.0137 | 0.0442 |
+| gene-AT1G01040 | 1076.20 | 0.0675 | 0.0749 | 0.8995 | 0.3684 | 0.5566 |
+| gene-AT1G03993 | 1.14 | 2.4155 | 2.0127 | 1.2002 | 0.2301 | NA |
+
+#### Interpretation
+
+Among the first six genes examined, gene-AT1G01030 exhibited statistically significant upregulation at 3h relative to 0h, with a log2 fold change of 0.4299 and an adjusted p-value of 0.0442.
+
+Gene-AT1G03987 had zero expression counts across all samples, resulting in unavailable fold-change estimates and statistical measurements.
+
+Gene-AT1G03993 exhibited a relatively large positive log2 fold change of 2.4155. However, its low mean expression, large standard error, and unavailable adjusted p-value prevented it from being classified as significantly differentially expressed.
+
+These observations demonstrate that a large fold change alone does not necessarily indicate statistically significant differential expression.
+
+### 8.16 Ranking and exporting differential expression results
+
+The differential expression results were ranked according to adjusted p-value, with absolute log2 fold change used as a secondary ranking criterion.
+
+```r
+res_ord <- res[order(res$padj, -abs(res$log2FoldChange)),]
+
+write.csv(res_ord, file="star_featurecounts_results.csv")
+```
+
+The resulting CSV file contained differential expression results for all 33,245 gene features, including normalized expression, fold-change estimates, and associated statistical measurements.
+
+The available model coefficients were examined using:
+
+```r
+resultsNames(dds)
+```
+
+The model was constructed with 0h as the reference condition, allowing the expression changes at 3h to be evaluated relative to 0h.
+
+### 8.17 Principal Component Analysis (PCA)
+
+Principal component analysis was performed to investigate global transcriptional variation, biological replicate consistency, and potential sample outliers.
+
+Variance-stabilizing transformation was applied to reduce the dependence of variance on mean expression.
+
+```r
+vsd <- vst(dds, blind = FALSE)
+
+plotPCA(vsd, intgroup = c("time"))
+```
+
+The PCA plot was saved using:
+
+```r
+ggplot2::ggsave(
+  "PCA_plot.png",
+  plot = plotPCA(vsd, intgroup = c("time")),
+  width = 8,
+  height = 5,
+  dpi = 300
+)
+```
+
+#### Figure 2. Principal component analysis of RNA-Seq samples
+
+<!-- Upload PCA_plot.png here -->
+
+Principal component analysis of variance-stabilized gene expression data from Arabidopsis thaliana at 0h and 3h, with three biological replicates per condition.
+
+#### Results and interpretation
+
+PC1 explained 98% of the variation, while PC2 explained 1%.
+
+| Principal component | Explained variation |
+|---|---:|
+| PC1 | 98% |
+| PC2 | 1% |
+| Combined | 99% |
+
+The PCA plot revealed two clearly separated clusters corresponding to the 0h and 3h conditions. Separation occurred predominantly along PC1, indicating that sampling time was associated with the major source of transcriptional variation.
+
+Biological replicates clustered according to their respective time points. The 3h samples exhibited relatively tight clustering, whereas the 0h samples showed slightly greater variation along PC2.
+
+No obvious sample outliers were observed within the first two principal components.
+
+The strong separation between experimental conditions supports substantial transcriptional changes between 0h and 3h and provides confidence in the consistency of the biological replicates.
+
+### 8.18 MA plot: 3h versus 0h
+
+An MA plot was generated to visualize the relationship between mean normalized expression and log2 fold change.
+
+Differential expression results were extracted using an adjusted p-value threshold of 0.05.
+
+```r
+res_time <- results(dds, alpha = 0.05,
+                    contrast = c("time", "3h", "0h"))
+
+plotMA(res_time, ylim=c(-12,12))
+```
+
+The MA plot was saved using:
+
+```r
+png("MA_plot_3h_vs_0h.png",
+    width = 2400, height = 1800, res = 300)
+
+plotMA(res_time, ylim = c(-12, 12))
+
+dev.off()
+```
+
+#### Figure 3. MA plot of differential gene expression at 3h relative to 0h
+
+<!-- Upload MA_plot_3h_vs_0h.png here -->
+
+Relationship between mean normalized gene expression and log2 fold change. Blue points represent statistically significant differentially expressed genes at an adjusted p-value threshold of 0.05, while grey points represent nonsignificant genes.
+
+#### Results and interpretation
+
+The MA plot revealed significant differentially expressed genes distributed above and below the zero log2 fold-change line.
+
+Positive log2 fold changes indicated increased gene expression at 3h, whereas negative values indicated decreased expression relative to 0h.
+
+Genes with low to moderate mean normalized expression exhibited a wider range of fold-change estimates. Highly expressed genes generally displayed a narrower distribution of log2 fold changes.
+
+The presence of numerous significantly upregulated and downregulated genes supports substantial transcriptional changes between the two experimental conditions.
+
+### 8.19 MA plot: 0h versus 3h
+
+The reverse contrast was examined to demonstrate how changing the comparison direction affects the interpretation of log2 fold changes.
+
+```r
+res_time <- results(dds, alpha = 0.05,
+                    contrast = c("time", "0h", "3h"))
+
+plotMA(res_time, ylim=c(-12,12))
+```
+
+The reverse MA plot was saved using:
+
+```r
+png("MA_plot_0h_vs_3h.png",
+    width = 2400, height = 1800, res = 300)
+
+plotMA(res_time, ylim = c(-12, 12))
+
+dev.off()
+```
+
+#### Figure 4. MA plot of differential gene expression at 0h relative to 3h
+
+<!-- Upload MA_plot_0h_vs_3h.png here -->
+
+MA plot showing the reverse comparison between the 0h and 3h conditions.
+
+#### Results and interpretation
+
+Reversing the contrast reversed the signs of the log2 fold changes observed in the original MA plot.
+
+Genes previously identified as upregulated at 3h appeared downregulated when 3h was used as the reference condition. Similarly, genes downregulated at 3h appeared upregulated in the reverse comparison.
+
+The reverse MA plot therefore represents the same biological comparison expressed in the opposite direction rather than an independent differential expression analysis.
+
+For subsequent analyses, the original 3h versus 0h comparison stored in the `res` object was retained.
+
+### 8.20 Identification of significant differentially expressed genes
+
+Significant differentially expressed genes were extracted from the original DESeq2 results using an adjusted p-value threshold of 0.05.
+
+```r
+res_sig <- as.data.frame(res[ which(res$padj < 0.05),])
+```
+
+The significant genes were ranked according to adjusted p-value and absolute log2 fold change.
+
+```r
+res_sig <- res_sig[order(res_sig$padj, -abs(res_sig$log2FoldChange)),]
+```
+
+The significant differential expression results were exported as a separate CSV file.
+
+```r
+write.csv(res_sig, file="star_featurecounts_sig_results.csv")
+```
+
+The total number of significant, upregulated, and downregulated genes was calculated.
+
+```r
+c(
+  Total_DEGs = nrow(res_sig),
+  Upregulated = sum(res_sig$log2FoldChange > 0),
+  Downregulated = sum(res_sig$log2FoldChange < 0)
+)
+```
+
+#### Output
+
+```text
+Total_DEGs   Upregulated   Downregulated
+      7210          3841            3369
+```
+
+#### Results
+
+| Parameter | Number of genes |
+|---|---:|
+| Total annotated gene features | 33,245 |
+| Genes with nonzero counts | 25,741 |
+| Genes with zero counts | 7,504 |
+| Significant DEGs at FDR 0.10 | 8,337 |
+| Significant DEGs at FDR 0.05 | 7,210 |
+| Upregulated genes at FDR 0.05 | 3,841 |
+| Downregulated genes at FDR 0.05 | 3,369 |
+| Percentage of upregulated DEGs | 53.27% |
+| Percentage of downregulated DEGs | 46.73% |
+| Significant DEGs among expressed genes | 28.01% |
+
+#### Interpretation
+
+At an adjusted p-value threshold of 0.05, a total of 7,210 genes were identified as significantly differentially expressed between the 0h and 3h conditions.
+
+Among these genes, 3,841 were upregulated and 3,369 were downregulated at 3h relative to 0h.
+
+Approximately 28.01% of genes with nonzero counts were significantly differentially expressed, indicating substantial transcriptional changes between the two time points.
+
+The slightly greater proportion of upregulated genes indicates that transcriptional induction was more frequently observed than repression among significant DEGs.
+
+No minimum absolute log2 fold-change threshold was applied during significant DEG identification. The significant genes were filtered from the original results object, which retained the default DESeq2 independent-filtering setting of alpha = 0.1.
+
+### 8.21 Volcano plot
+
+A volcano plot was generated to visualize the magnitude and statistical significance of differential gene expression.
+
+The EnhancedVolcano package was loaded from the shared R library.
+
+```r
+library(EnhancedVolcano)
+```
+
+The volcano plot was generated using the complete differential expression results.
+
+```r
+EnhancedVolcano(res, x = 'log2FoldChange',
+                lab = row.names(res),
+                pCutoff = 1e-100,
+                FCcutoff = 2,
+                y = 'padj',)
+```
+
+The following visualization thresholds were applied according to the course workflow:
+
+| Parameter | Threshold |
+|---|---|
+| Adjusted p-value | 1 × 10^-100 |
+| Absolute log2 fold change | 2 |
+| Comparison | 3h versus 0h |
+
+The volcano plot was saved using:
+
+```r
+ggplot2::ggsave(
+  "Volcano_plot_3h_vs_0h.png",
+  plot = EnhancedVolcano(
+    res,
+    x = 'log2FoldChange',
+    lab = row.names(res),
+    pCutoff = 1e-100,
+    FCcutoff = 2,
+    y = 'padj'
+  ),
+  width = 10,
+  height = 8,
+  dpi = 300
+)
+```
+
+#### Figure 5. Volcano plot of differential gene expression at 3h relative to 0h
+
+<!-- Upload Volcano_plot_3h_vs_0h.png here -->
+
+Volcano plot showing log2 fold change on the X-axis and negative log10-transformed adjusted p-values on the Y-axis.
+
+Grey points represent genes meeting neither visualization threshold, green points represent genes meeting only the fold-change threshold, blue points represent genes meeting only the statistical significance threshold, and red points represent genes meeting both thresholds.
+
+#### Results and interpretation
+
+The volcano plot revealed substantial differential gene expression between the 0h and 3h conditions.
+
+Numerous genes exhibited statistically significant positive and negative fold changes. A greater concentration of genes meeting both stringent visualization thresholds was observed on the positive side of the plot.
+
+Several genes exhibited positive log2 fold changes approaching 10, indicating exceptionally large relative increases in expression at 3h.
+
+The results were consistent with the DEG summary, which identified a slightly greater number of upregulated genes than downregulated genes.
+
+The stringent thresholds used in the volcano plot were intended to highlight genes with particularly large and statistically significant expression changes. These thresholds were distinct from the adjusted p-value threshold of 0.05 used to identify the final set of 7,210 significant DEGs.
+
+A warning was generated because one or more adjusted p-values were represented numerically as zero. EnhancedVolcano substituted a small positive value for visualization purposes, allowing these genes to be displayed on the logarithmic axis.
+
+### 8.22 Individual gene expression analysis
+
+Normalized expression counts for gene AT4G25480 were examined to visualize differential expression at the individual gene level.
+
+```r
+plotCounts(dds, gene="gene-AT4G25480", intgroup="time")
+```
+
+The figure was saved using:
+
+```r
+png("Gene_AT4G25480_expression.png",
+    width = 1800, height = 1800, res = 300)
+
+plotCounts(dds, gene="gene-AT4G25480", intgroup="time")
+
+dev.off()
+```
+
+#### Figure 6. Normalized expression of gene AT4G25480 across experimental conditions
+
+<!-- Upload Gene_AT4G25480_expression.png here -->
+
+Normalized expression counts of gene AT4G25480 at 0h and 3h. Each point represents an individual biological replicate. The Y-axis is displayed on a logarithmic scale.
+
+#### Results and interpretation
+
+Gene AT4G25480 exhibited very low normalized expression at 0h and substantially higher normalized expression at 3h.
+
+The biological replicates at 3h displayed closely grouped expression values, indicating consistent expression within this experimental condition.
+
+The clear separation between the two time points demonstrates strong upregulation of this gene at 3h relative to 0h.
+
+This individual gene expression pattern supports the differential expression results and illustrates how gene-level expression changes can be examined beyond global statistical summaries.
+
+### 8.23 Heatmap of the top 20 differentially expressed genes
+
+A hierarchical clustering heatmap was generated to visualize the expression patterns of the top 20 significant differentially expressed genes across all six biological samples.
+
+The pheatmap package was loaded.
+
+```r
+library(pheatmap)
+```
+
+The top 20 significant genes were selected based on adjusted p-value, followed by absolute log2 fold change as a secondary ranking criterion.
+
+```r
+top_genes <- rownames(res_sig)[head(order(res_sig$padj, -abs(res_sig$log2FoldChange)), 20)]
+```
+
+Variance-stabilized expression values were extracted for the selected genes.
+
+```r
+mat <- assay(vsd)[top_genes, ]
+```
+
+The resulting matrix contained 20 genes and six biological samples.
+
+Expression values were mean-centered for each gene to emphasize relative expression differences across samples.
+
+```r
+mat <- mat - rowMeans(mat)
+```
+
+The expression matrix was converted into a data frame.
+
+```r
+mat <- as.data.frame(mat)
+```
+
+Hierarchical clustering was performed for both genes and samples.
+
+```r
+pheatmap(mat, cluster_rows=TRUE, show_rownames=TRUE,
+         cluster_cols=TRUE)
+```
+
+The heatmap was saved using:
+
+```r
+pheatmap(mat,
+         cluster_rows = TRUE,
+         show_rownames = TRUE,
+         cluster_cols = TRUE,
+         filename = "Heatmap_top20_DEGs.png",
+         width = 8,
+         height = 8)
+```
+
+#### Figure 7. Hierarchical clustering heatmap of the top 20 differentially expressed genes
+
+<!-- Upload Heatmap_top20_DEGs.png here -->
+
+Heatmap showing mean-centered, variance-stabilized expression values for the top 20 significant differentially expressed genes across three biological replicates at each time point.
+
+Blue indicates expression below the gene-specific mean, yellow indicates expression near the mean, and red indicates expression above the mean. Dendrograms represent hierarchical clustering of genes and samples.
+
+#### Results and interpretation
+
+The heatmap revealed two distinct sample clusters corresponding to the 0h and 3h experimental conditions.
+
+All three biological replicates from each time point clustered together, demonstrating consistent expression patterns among replicates for the selected genes.
+
+All 20 selected genes exhibited relatively lower expression at 0h and higher expression at 3h.
+
+Genes such as AT5G37260, AT4G25480, and AT4G25470 exhibited particularly pronounced differences in relative expression between the two conditions.
+
+The clear separation of experimental conditions was consistent with the PCA results and supported substantial transcriptional changes between the two time points.
+
+However, the heatmap represents only the top 20 genes ranked by statistical significance. Therefore, the observed expression patterns should not be generalized to all 7,210 significant differentially expressed genes.
+
+### 8.24 DESeq2 output files
+
+All differential expression results and graphical outputs were saved in the following directory:
+
+```text
+/lustre/isaac24/proj/UTK0505/jsomani/rna_analysis/08_deseq2/
+```
+
+| Output file | Description |
+|---|---|
+| dispersion_plot.png | DESeq2 dispersion estimation plot |
+| star_featurecounts_results.csv | Complete differential expression results |
+| star_featurecounts_sig_results.csv | Significant differential expression results |
+| PCA_plot.png | Principal component analysis |
+| MA_plot_3h_vs_0h.png | MA plot of the original comparison |
+| MA_plot_0h_vs_3h.png | MA plot of the reverse comparison |
+| Volcano_plot_3h_vs_0h.png | Volcano plot |
+| Gene_AT4G25480_expression.png | Individual gene expression plot |
+| Heatmap_top20_DEGs.png | Hierarchical clustering heatmap |
+
+The graphical outputs and differential expression result tables were prepared for download from RStudio Server for documentation and further interpretation.
+
+### 8.25 Reference
+
+Staton, M. EPP622 Bioinformatics: DESeq2 Lab.
+
+https://github.com/mestato/EPP622_2026/wiki/DESeq2-Lab
+
+---
+
+## 9. Overall RNA-Seq analysis results
+
+The RNA-Seq analysis workflow was performed using six paired-end Arabidopsis thaliana RNA-Seq samples representing two experimental conditions, 0h and 3h, with three biological replicates per condition.
+
+The workflow included raw read quality assessment, adapter and quality trimming, post-trimming quality assessment, reference genome indexing, read alignment, mapping quality assessment, gene-level quantification, differential expression analysis, and visualization.
+
+### 9.1 Summary of the RNA-Seq workflow
+
+| Analysis step | Tool |
+|---|---|
+| Raw read quality assessment | FastQC |
+| Aggregation of quality reports | MultiQC |
+| Adapter and quality trimming | fastp |
+| Post-trimming quality assessment | FastQC and MultiQC |
+| Reference genome indexing | STAR |
+| Read alignment | STAR |
+| Mapping quality assessment | SAMtools and MultiQC |
+| Gene-level read quantification | featureCounts |
+| Differential expression analysis | DESeq2 |
+| Principal component analysis | DESeq2 |
+| Volcano plot | EnhancedVolcano |
+| Hierarchical clustering heatmap | pheatmap |
+
+### 9.2 Summary of alignment and gene quantification results
+
+| Sample | STAR uniquely mapped reads (%) | Assigned fragments |
+|---|---:|---:|
+| Col_0h_rep1 | 98.45 | 25,341,469 |
+| Col_0h_rep2 | 98.44 | 25,754,387 |
+| Col_0h_rep3 | 98.42 | 24,268,564 |
+| Col_3h_rep1 | 98.48 | 26,216,622 |
+| Col_3h_rep2 | 98.55 | 27,782,336 |
+| Col_3h_rep3 | 98.36 | 24,395,917 |
+
+All six samples exhibited high unique mapping percentages, ranging from 98.36% to 98.55%.
+
+Gene-level quantification generated a count matrix containing 33,245 gene features across six biological samples.
+
+The high alignment rates and consistent gene assignment results supported the suitability of the dataset for downstream differential expression analysis.
+
+### 9.3 Summary of differential expression results
+
+| Parameter | Result |
+|---|---:|
+| Number of biological samples | 6 |
+| Experimental conditions | 2 |
+| Biological replicates per condition | 3 |
+| Total annotated gene features | 33,245 |
+| Genes with nonzero counts | 25,741 |
+| Significant DEGs (FDR < 0.05) | 7,210 |
+| Upregulated genes | 3,841 |
+| Downregulated genes | 3,369 |
+| Variation explained by PC1 | 98% |
+| Variation explained by PC2 | 1% |
+
+### 9.4 Overall interpretation
+
+The RNA-Seq analysis revealed substantial transcriptional differences between Arabidopsis thaliana samples collected at 0h and 3h.
+
+The high read alignment percentages and consistent gene quantification results indicated successful processing of the sequencing data.
+
+Principal component analysis revealed strong separation between experimental conditions, with biological replicates clustering according to their respective time points.
+
+Differential expression analysis identified 7,210 significant genes at an adjusted p-value threshold of 0.05, including 3,841 upregulated and 3,369 downregulated genes.
+
+The MA plots and volcano plot demonstrated widespread transcriptional induction and repression, while individual gene expression analysis and hierarchical clustering illustrated consistent expression differences among biological replicates.
+
+Together, these results support substantial time-associated transcriptional changes in Arabidopsis thaliana. Further functional annotation and pathway enrichment analyses would be required to determine the biological processes and regulatory mechanisms underlying these changes.
+
+---
+
+## 10. Reflection
+
+This RNA-Seq analysis provided practical experience in implementing a complete transcriptomic workflow, beginning with raw sequencing reads and progressing through differential gene expression analysis and biological interpretation.
+
+One of the most important aspects of this exercise was understanding how each computational step influences subsequent analyses. Quality assessment and trimming helped evaluate sequencing data quality, while STAR alignment and featureCounts quantification demonstrated the importance of selecting appropriate reference genome and annotation parameters.
+
+The gene quantification step also highlighted the importance of understanding annotation formats, feature types, gene identifiers, and paired-end sequencing parameters. Incorrect parameter selection can prevent successful quantification or produce misleading results.
+
+Through DESeq2, I developed a better understanding of normalization, dispersion estimation, statistical significance, multiple-testing correction, and the interpretation of log2 fold changes. The PCA and heatmap were particularly useful for assessing biological replicate consistency and identifying expression differences between experimental conditions.
+
+Another important observation was that a large fold change does not necessarily indicate statistically significant differential expression, particularly for genes with low expression or high statistical uncertainty.
+
+This exercise strengthened my understanding of reproducible bioinformatics workflows, computational resource management, and the importance of documenting analysis decisions. These skills are particularly relevant to my PhD research, where transcriptomic approaches can be used to investigate molecular mechanisms associated with insect resistance to Bt toxins.
