@@ -1424,7 +1424,7 @@ dev.off()
 
 #### Figure 3. MA plot of differential gene expression at 3h relative to 0h
 
-<!-- Upload MA_plot_3h_vs_0h.png here -->
+![MA plot of differential gene expression at 3h relative to 0h](https://github.com/jsomani31/EPP622-Test_4/blob/main/MA_plot_3h_vs_0h.png)
 
 Relationship between mean normalized gene expression and log2 fold change. Blue points represent statistically significant differentially expressed genes at an adjusted p-value threshold of 0.05, while grey points represent nonsignificant genes.
 
