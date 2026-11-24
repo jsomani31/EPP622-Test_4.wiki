@@ -1700,7 +1700,7 @@ pheatmap(mat,
 
 #### Figure 7. Hierarchical clustering heatmap of the top 20 differentially expressed genes
 
-<!-- Upload Heatmap_top20_DEGs.png here -->
+![Heatmap of top 20 differentially expressed gene](https://github.com/jsomani31/EPP622-Test_4/blob/main/Heatmap_top20_DEGs.png)
 
 Heatmap showing mean-centered, variance-stabilized expression values for the top 20 significant differentially expressed genes across three biological replicates at each time point.
 
