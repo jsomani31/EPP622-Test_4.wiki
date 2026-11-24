@@ -1462,8 +1462,7 @@ dev.off()
 
 #### Figure 4. MA plot of differential gene expression at 0h relative to 3h
 
-<!-- Upload MA_plot_0h_vs_3h.png here -->
-
+![MA plot of differential gene expression at 0h relative to 3h](https://github.com/jsomani31/EPP622-Test_4/blob/main/MA_plot_0h_vs_3h.png)
 MA plot showing the reverse comparison between the 0h and 3h conditions.
 
 #### Results and interpretation
