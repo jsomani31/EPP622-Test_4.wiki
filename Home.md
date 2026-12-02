@@ -1626,7 +1626,7 @@ The clear separation between the two time points demonstrates strong upregulatio
 
 This individual gene expression pattern supports the differential expression results and illustrates how gene-level expression changes can be examined beyond global statistical summaries.
 
-### 8.23 Heatmap of the top 20 differentially expressed genes
+### Heatmap of the top 20 differentially expressed genes
 
 A hierarchical clustering heatmap was generated to visualize the expression patterns of the top 20 significant differentially expressed genes across all six biological samples.
 
@@ -1846,9 +1846,7 @@ However, because the heatmap was generated using genes already identified as dif
 
 ## Reflection
 
-### 10.1 Within your list of top DEGs, what is the log2 fold expression between normal and cold stress for COR and CBF? Are COR and CBF upregulated or downregulated in the cold-stressed samples?
-
-### 10.1 Within your list of top DEGs, what is the log2 fold expression between normal and cold stress for COR and CBF? Are COR and CBF upregulated or downregulated in the cold-stressed samples?
+###  Within your list of top DEGs, what is the log2 fold expression between normal and cold stress for COR and CBF? Are COR and CBF upregulated or downregulated in the cold-stressed samples?
 
 The differential expression results were examined to investigate the expression of C-repeat binding factors (CBFs) and cold-responsive (COR) genes in *Arabidopsis thaliana* following three hours of cold stress.
 
