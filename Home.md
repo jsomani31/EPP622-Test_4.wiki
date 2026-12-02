@@ -582,7 +582,7 @@ STAR \
     --sjdbOverhang 149
 ```
 
-### 5.6 Explanation of STAR Parameters
+### Explanation of STAR Parameters
 
 | Parameter | Purpose |
 |---|---|
@@ -1817,7 +1817,8 @@ pheatmap::pheatmap(mat,
 
 #### Figure 8. Hierarchical clustering heatmap of the top 50 differentially expressed genes
 
-<!(https://github.com/jsomani31/EPP622-Test_4/blob/main/Heatmap_top50_DEGs.png)>
+![Heatmap of 50DEGs](https://github.com/jsomani31/EPP622-Test_4/blob/main/Heatmap_top50_DEGs.png)
+
 
 **Figure caption:** Hierarchical clustering heatmap of the top 50 differentially expressed genes in *Arabidopsis thaliana* under normal (0h) and cold-stress (3h) conditions. Rows represent individual genes, and columns represent biological replicates. Blue indicates expression below the gene-specific mean, whereas orange and red indicate expression above the mean. Dendrograms represent hierarchical clustering relationships among genes and samples.
 
