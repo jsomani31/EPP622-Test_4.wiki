@@ -943,7 +943,7 @@ Assignment percentages were calculated by dividing the count in each category by
 
 All remaining unassigned categories reported by featureCounts contained zero counts. Minor differences from 100% are due to rounding.
 
-### 7.8 Gene Count Matrix Summary
+### Gene Count Matrix Summary
 
 | Metric | Result |
 |---|---:|
@@ -1817,7 +1817,7 @@ pheatmap::pheatmap(mat,
 
 #### Figure 8. Hierarchical clustering heatmap of the top 50 differentially expressed genes
 
-<!-- Insert Heatmap_top50_DEGs.png here -->
+<!(https://github.com/jsomani31/EPP622-Test_4/blob/main/Heatmap_top50_DEGs.png)>
 
 **Figure caption:** Hierarchical clustering heatmap of the top 50 differentially expressed genes in *Arabidopsis thaliana* under normal (0h) and cold-stress (3h) conditions. Rows represent individual genes, and columns represent biological replicates. Blue indicates expression below the gene-specific mean, whereas orange and red indicate expression above the mean. Dendrograms represent hierarchical clustering relationships among genes and samples.
 
