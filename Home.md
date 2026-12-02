@@ -597,7 +597,7 @@ STAR \
 | `--sjdbGTFtagExonParentGeneName locus_tag` | Specifies the gene-name attribute |
 | `--sjdbOverhang 149` | Uses the maximum observed read length (150 bp) minus one |
 
-### 5.7 Genome Index Output
+### Genome Index Output
 
 The generated STAR index will be stored in:
 
