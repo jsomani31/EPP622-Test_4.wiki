@@ -1933,7 +1933,7 @@ I would therefore compare the differential expression results with and without t
 
 In the present dataset, the consistent clustering of biological replicates provided no obvious reason to exclude any sample.
 
-###Counting reads per gene requires an annotation. Name one specific way your annotation choice could change which genes come out significant.
+### Counting reads per gene requires an annotation. Name one specific way your annotation choice could change which genes come out significant.
 
 Genome annotation plays an important role in RNA-Seq analysis because it determines which genomic regions are recognized as genes and how aligned fragments are assigned to them.
 
